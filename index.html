@@ -13,6 +13,7 @@
     <link rel="manifest" href="./manifest.webmanifest">
     <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png">
     <link rel="apple-touch-icon" href="./icons/apple-touch-icon.png">
+    <meta name="description" content="透明ガラス牌による心理戦と本格4人打ちルールを3D卓で再現した『硝子牌麻雀 3D — 透明血戦』。">
     <title>硝子牌麻雀 3D — 透明血戦 | CRYSTAL MAHJONG 3D</title>
     <script src="./vendor/tailwindcss.js"></script>
     <script src="./vendor/three.min.js"></script>
@@ -244,12 +245,15 @@ canvas {
     width: 30px;
     height: 42px;
 }
-.mini-tile .tile-main { font-size: 13px; }
-.mini-tile .tile-sub { font-size: 9px; margin-top: 1px; }
-.mini-tile .tile-honor { font-size: 15px; }
-.mini-tile-sm .tile-main { font-size: 11px; }
+.mini-tile .tile-main { font-size: 14px; }
+.mini-tile .tile-sub { font-size: 10px; margin-top: 1px; }
+.mini-tile .tile-honor { font-size: 16px; }
+.mini-tile-sm .tile-main { font-size: 12px; }
 .mini-tile-sm .tile-sub { font-size: 8px; margin-top: 0; }
-.mini-tile-sm .tile-honor { font-size: 12px; }
+.mini-tile-sm .tile-honor { font-size: 13px; }
+.mini-tile-lg .tile-main { font-size: 16px; }
+.mini-tile-lg .tile-sub { font-size: 11px; }
+.mini-tile-lg .tile-honor { font-size: 18px; }
 
 .mini-tile-opaque {
     background: linear-gradient(180deg, #ffffff 0%, #f5efe0 100%);
@@ -2998,9 +3002,11 @@ class Mahjong3DView {
         if (this.textureCache[key]) return this.textureCache[key];
 
         const canvas = document.createElement('canvas');
-        canvas.width = 256;
-        canvas.height = 358;
+        // 盤上で小さく表示されても牌文字がぼやけないよう、描画解像度を2倍にする。
+        canvas.width = 512;
+        canvas.height = 716;
         const ctx = canvas.getContext('2d');
+        ctx.setTransform(2, 0, 0, 2, 0, 0);
 
         if (isGlass) {
             ctx.clearRect(0, 0, 256, 358);
@@ -3056,18 +3062,28 @@ class Mahjong3DView {
         ctx.lineJoin = 'round';
 
         const drawHighContrastText = (text, x, y, fillStyle, font) => {
+            ctx.save();
             ctx.font = font;
-            ctx.strokeStyle = '#ffffff';
-            ctx.lineWidth = isGlass ? 18 : 9;
+            // ガラス牌・通常牌のどちらでも輪郭が背景に埋もれない暗色の縁取り。
+            ctx.shadowColor = 'rgba(2, 6, 23, 0.72)';
+            ctx.shadowBlur = isGlass ? 3 : 1;
+            ctx.shadowOffsetX = 0;
+            ctx.shadowOffsetY = 2;
+            ctx.strokeStyle = 'rgba(2, 6, 23, 0.98)';
+            ctx.lineWidth = isGlass ? 15 : 11;
             ctx.strokeText(text, x, y);
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+            ctx.shadowOffsetY = 0;
             ctx.fillStyle = fillStyle;
             ctx.fillText(text, x, y);
+            ctx.restore();
         };
 
         if (tile.suit === 'm') {
             const numCol = isRed ? '#dc2626' : '#020617';
-            drawHighContrastText(KANJI_NUMS[tile.num], 128, 104, numCol, '900 144px "Noto Serif JP", serif');
-            drawHighContrastText('萬', 128, 252, '#b91c1c', '900 132px "Noto Serif JP", serif');
+            drawHighContrastText(KANJI_NUMS[tile.num], 128, 104, numCol, '900 156px "Noto Serif JP", serif');
+            drawHighContrastText('萬', 128, 252, '#b91c1c', '900 144px "Noto Serif JP", serif');
         } else if (tile.suit === 'p') {
             const layouts = {
                 1: [[128, 179, 78]],
@@ -3159,7 +3175,7 @@ class Mahjong3DView {
                 ctx.stroke();
             } else {
                 const color = tile.num === 6 ? '#047857' : tile.num === 7 ? '#dc2626' : '#020617';
-                drawHighContrastText(ch, 128, 182, color, '900 184px "Noto Serif JP", serif');
+                drawHighContrastText(ch, 128, 182, color, '900 194px "Noto Serif JP", serif');
             }
         }
 
@@ -5343,7 +5359,6 @@ if (document.readyState === 'loading') {
 }
 
 </script>
-
 <script>
 (() => {
     const installButton = document.getElementById('pwa-install-btn');
@@ -5384,6 +5399,5 @@ if (document.readyState === 'loading') {
     }
 })();
 </script>
-
 </body>
 </html>
